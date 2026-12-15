@@ -12,20 +12,37 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew
       - run: ./gradlew build
-      - name: List API classes
+      - name: Dump signatures
         run: |
-          find ~/.gradle -path "*curse.maven*" -name "*.jar" > jars.txt || true
-          : > api-dump.txt
-          while read jar; do
-            echo "=== $jar" >> api-dump.txt
-            unzip -Z1 "$jar" | grep '\.class$' | grep -iE 'upgrade|emc|knowledge|capabilit|proxy' >> api-dump.txt || true
-          done < jars.txt
-          wc -l api-dump.txt
+          CP=$(find ~/.gradle -path "*curse.maven*" -name "*.jar" | tr '\n' ':')
+          : > sig-dump.txt
+          for c in \
+            'net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase' \
+            'net.p3pp3rf1y.sophisticatedcore.upgrades.IUpgradeWrapper' \
+            'net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeItemBase' \
+            'net.p3pp3rf1y.sophisticatedcore.upgrades.ITickableUpgrade' \
+            'net.p3pp3rf1y.sophisticatedcore.upgrades.IUpgradeItem' \
+            'net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeType' \
+            'net.p3pp3rf1y.sophisticatedcore.upgrades.infinity.InfinityUpgradeItem' \
+            'net.p3pp3rf1y.sophisticatedcore.upgrades.infinity.InfinityUpgradeItem$Wrapper' \
+            'net.p3pp3rf1y.sophisticatedbackpacks.upgrades.everlasting.EverlastingUpgradeItem' \
+            'net.p3pp3rf1y.sophisticatedbackpacks.upgrades.everlasting.EverlastingUpgradeItem$Wrapper' \
+            'net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper' \
+            'net.p3pp3rf1y.sophisticatedcore.inventory.InventoryHandler' \
+            'net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems' \
+            'moze_intel.projecte.api.proxy.IEMCProxy' \
+            'moze_intel.projecte.api.capabilities.PECapabilities' \
+            'moze_intel.projecte.api.capabilities.IKnowledgeProvider' \
+            'moze_intel.projecte.api.proxy.ITransmutationProxy'; do
+            echo "##### $c" >> sig-dump.txt
+            javap -classpath "$CP" -public "$c" >> sig-dump.txt 2>&1 || true
+          done
+          wc -l sig-dump.txt
       - uses: actions/upload-artifact@v4
         with:
           name: emc-backpack-upgrade
           path: build/libs/*.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: api-dump
-          path: api-dump.txt
+          name: sig-dump
+          path: sig-dump.txt
