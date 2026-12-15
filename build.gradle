@@ -188,3 +188,15 @@ idea {
         downloadJavadoc = true
     }
 }
+repositories {
+    maven {
+        url = "https://cursemaven.com"
+        content { includeGroup "curse.maven" }
+    }
+}
+
+dependencies {
+    compileOnly "curse.maven:projecte-226410:6611984"
+    compileOnly "curse.maven:sophisticated-core-618298:9279274"
+    compileOnly "curse.maven:sophisticated-backpacks-422301:9271144"
+}
